@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Lux Rides — Tableta del hotel · Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #101418;
+        --ink-2: #171d23;
+        --ivory: #f5f1e8;
+        --ivory-dim: rgba(245, 241, 232, 0.68);
+        --ivory-faint: rgba(245, 241, 232, 0.45);
+        --gold: #c9a227;
+        --gold-soft: rgba(201, 162, 39, 0.16);
+        --glass: rgba(245, 241, 232, 0.055);
+        --glass-strong: rgba(245, 241, 232, 0.09);
+        --stroke: rgba(245, 241, 232, 0.14);
+        --ok: #7fc98a;
+        --busy: #e0a458;
+        --radius: 20px;
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 85% -10%, rgba(201, 162, 39, 0.10), transparent 60%),
+          radial-gradient(900px 600px at -20% 30%, rgba(201, 162, 39, 0.05), transparent 55%),
+          var(--ink);
+        color: var(--ivory);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+      h1, h2, h3, p { margin: 0; }
+      .wrap, .glass, .btn, .tag, .field, .field input, .driver, .qr-frame, .toast, .plate, .spec-chip, .status, .wallet-place { box-sizing: border-box; }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+
+      .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 56px; }
+
+      /* ---------- Header ---------- */
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        padding-bottom: 20px;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .brand-mark {
+        width: 46px; height: 46px; flex: none; border-radius: 14px;
+        display: grid; place-items: center;
+        background: linear-gradient(145deg, rgba(201,162,39,.28), rgba(201,162,39,.08));
+        border: 1px solid rgba(201,162,39,.45);
+        box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(245,241,232,.25);
+      }
+      .brand-name {
+        font-family: "Marcellus", serif; font-size: 26px; letter-spacing: .14em; line-height: 1;
+        white-space: nowrap;
+      }
+      .brand-name em { font-style: normal; color: var(--gold); }
+      .brand-sub { font-size: 12.5px; color: var(--ivory-dim); letter-spacing: .04em; margin-top: 4px; }
+      .clock { text-align: right; flex: none; }
+      .clock-time { font-size: 22px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+      .clock-label { font-size: 11px; color: var(--ivory-faint); letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
+
+      .demo-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+      .tag {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
+        padding: 8px 13px; border-radius: 999px;
+        border: 1px solid var(--stroke); color: var(--ivory-dim);
+        background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      }
+      .tag.gold { color: #101418; background: var(--gold); border-color: var(--gold); }
+      .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(127,201,138,.18); animation: blink 2.4s infinite; }
+      @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+      /* ---------- Glass card base ---------- */
+      .glass {
+        background: var(--glass);
+        border: 1px solid var(--stroke);
+        border-radius: var(--radius);
+        backdrop-filter: blur(16px) saturate(1.25);
+        -webkit-backdrop-filter: blur(16px) saturate(1.25);
+        box-shadow: 0 18px 40px rgba(0,0,0,.38), inset 0 1px 0 rgba(245,241,232,.10);
+      }
+
+      /* ---------- QR hero ---------- */
+      .qr-card { padding: 30px 24px 26px; text-align: center; position: relative; overflow: hidden; }
+      .qr-card::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(420px 220px at 50% -60px, rgba(201,162,39,.20), transparent 70%);
+      }
+      .qr-kicker { font-size: 12px; font-weight: 800; letter-spacing: .22em; color: var(--gold); text-transform: uppercase; }
+      .qr-title { font-family: "Marcellus", serif; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; margin-top: 10px; }
+      .qr-text { color: var(--ivory-dim); font-size: 15.5px; line-height: 1.55; margin: 10px auto 0; max-width: 44ch; }
+      .qr-frame {
+        margin: 24px auto 6px; width: min(300px, 78vw); aspect-ratio: 1; padding: 14px;
+        background: var(--ivory); border-radius: 22px;
+        box-shadow: 0 22px 48px rgba(0,0,0,.5), 0 0 0 1px rgba(201,162,39,.55), 0 0 44px rgba(201,162,39,.16);
+        position: relative;
+      }
+      .qr-frame img { width: 100%; height: 100%; display: block; border-radius: 8px; }
+      .qr-scanline {
+        position: absolute; left: 14px; right: 14px; height: 3px; border-radius: 3px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        opacity: .85; animation: scan 3.2s ease-in-out infinite;
+      }
+      @keyframes scan { 0%,100% { top: 16px; } 50% { top: calc(100% - 19px); } }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 56px; padding: 14px 26px; border-radius: 16px;
+        font-size: 16.5px; font-weight: 800; letter-spacing: .01em;
+        border: 1px solid transparent; transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .btn:active { transform: scale(.975); }
+      .btn-gold {
+        background: linear-gradient(160deg, #dcb83e, var(--gold) 55%, #a8861d);
+        color: #171106; box-shadow: 0 12px 28px rgba(201,162,39,.28), inset 0 1px 0 rgba(255,255,255,.45);
+        margin-top: 20px; width: 100%;
+      }
+      .btn-ghost {
+        background: var(--glass-strong); color: var(--ivory); border-color: var(--stroke);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      }
+      .btn svg { flex: none; }
+
+      /* ---------- Section heads ---------- */
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 2px 14px; }
+      .section-title { font-family: "Marcellus", serif; font-size: 23px; letter-spacing: .03em; }
+      .section-note { font-size: 13px; color: var(--ivory-faint); text-align: right; font-variant-numeric: tabular-nums; }
+
+      /* ---------- Assigned wallet ---------- */
+      #assigned-view { display: none; }
+      #assigned-view.show { display: block; animation: rise .55s cubic-bezier(.2,.8,.25,1) both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.985); } to { opacity: 1; transform: none; } }
+      .wallet {
+        padding: 28px 24px 24px; text-align: center; position: relative; overflow: hidden;
+        border-color: rgba(201,162,39,.55);
+        background: linear-gradient(165deg, rgba(201,162,39,.14), rgba(245,241,232,.05) 55%);
+        box-shadow: 0 24px 54px rgba(0,0,0,.45), 0 0 0 1px rgba(201,162,39,.25), inset 0 1px 0 rgba(245,241,232,.16);
+      }
+      .wallet-place {
+        display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .18em;
+        color: var(--gold); text-transform: uppercase;
+        border: 1px solid rgba(201,162,39,.5); border-radius: 999px; padding: 8px 16px;
+        background: rgba(16,20,24,.35);
+      }
+      .wallet-avatar { width: 128px; height: 128px; margin: 20px auto 6px; border-radius: 50%;
+        box-shadow: 0 14px 30px rgba(0,0,0,.45), 0 0 0 3px rgba(201,162,39,.65), 0 0 0 7px rgba(201,162,39,.14); overflow: hidden; }
+      .wallet-avatar svg { width: 100%; height: 100%; display: block; }
+      .wallet-name { font-family: "Marcellus", serif; font-size: 30px; margin-top: 12px; line-height: 1.1; }
+      .wallet-car { color: var(--ivory-dim); font-size: 16.5px; margin-top: 6px; font-weight: 600; }
+      .wallet-specs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+      .plate {
+        font-weight: 800; letter-spacing: .14em; font-size: 17px; color: var(--ink);
+        background: var(--ivory); border-radius: 10px; padding: 10px 16px;
+        border: 2px solid rgba(16,20,24,.65); box-shadow: inset 0 0 0 2px var(--ivory), inset 0 0 0 4px rgba(16,20,24,.28);
+        font-variant-numeric: tabular-nums;
+      }
+      .spec-chip {
+        display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700;
+        padding: 10px 15px; border-radius: 10px; background: rgba(16,20,24,.4); border: 1px solid var(--stroke);
+      }
+      .color-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(245,241,232,.5); flex: none; }
+      .wallet-note { color: var(--ivory-dim); font-size: 14px; line-height: 1.55; margin: 18px auto 0; max-width: 42ch; }
+      .wallet .btn-ghost { margin-top: 20px; width: 100%; }
+
+      /* ---------- Rol list ---------- */
+      .rol-list { display: flex; flex-direction: column; gap: 12px; }
+      .driver {
+        display: grid; grid-template-columns: 52px 56px 1fr; gap: 6px 14px; align-items: center;
+        padding: 16px 16px 14px; position: relative;
+      }
+      .driver .place {
+        font-family: "Marcellus", serif; font-size: 27px; color: var(--ivory-faint);
+        text-align: center; line-height: 1; font-variant-numeric: tabular-nums;
+      }
+      .driver.next { border-color: rgba(201,162,39,.65); background: linear-gradient(160deg, rgba(201,162,39,.15), rgba(245,241,232,.05) 60%); }
+      .driver.next .place { color: var(--gold); }
+      .driver.next::after {
+        content: ""; position: absolute; inset: -1px; border-radius: var(--radius); pointer-events: none;
+        border: 1px solid rgba(201,162,39,.0); animation: pulse-ring 2.6s ease-out infinite;
+      }
+      @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(201,162,39,.35); }
+        70% { box-shadow: 0 0 0 9px rgba(201,162,39,0); }
+        100% { box-shadow: 0 0 0 0 rgba(201,162,39,0); }
+      }
+      .driver .avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(245,241,232,.18); }
+      .driver .avatar svg { width: 100%; height: 100%; display: block; }
+      .driver .who { min-width: 0; }
+      .driver .name { font-size: 17.5px; font-weight: 800; line-height: 1.2; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .driver .meta { color: var(--ivory-dim); font-size: 13.5px; margin-top: 3px; line-height: 1.45; }
+      .driver .meta b { color: var(--ivory); font-weight: 700; letter-spacing: .05em; }
+      .status {
+        font-size: 10.5px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase;
+        padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+      }
+      .status.busy { color: var(--busy); background: rgba(224,164,88,.13); border: 1px solid rgba(224,164,88,.4); }
+      .status.free { color: var(--ok); background: rgba(127,201,138,.12); border: 1px solid rgba(127,201,138,.38); }
+      .status.next { color: #171106; background: var(--gold); border: 1px solid var(--gold); }
+      .driver .actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+      .btn-sm { min-height: 50px; padding: 10px 14px; font-size: 15px; border-radius: 13px; }
+      .btn-activate { background: rgba(127,201,138,.14); color: #a9dfb1; border: 1px solid rgba(127,201,138,.45); }
+      .btn-activate:disabled { opacity: .38; cursor: default; }
+      .btn-activate:disabled:active { transform: none; }
+      .btn-deactivate { background: rgba(224,120,88,.10); color: #eda88f; border: 1px solid rgba(224,120,88,.4); }
+      .driver.leaving { transition: opacity .3s ease, transform .3s ease; opacity: 0; transform: translateX(46px) scale(.97); }
+      .driver.enter { animation: enter .5s cubic-bezier(.2,.8,.25,1) both; }
+      @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+      .empty-rol { padding: 30px 22px; text-align: center; color: var(--ivory-dim); font-size: 15px; line-height: 1.6; }
+
+      /* ---------- Register form ---------- */
+      .form-card { padding: 24px 22px 22px; }
+      .form-card h3 { font-family: "Marcellus", serif; font-size: 20px; letter-spacing: .02em; }
+      .form-card .form-note { color: var(--ivory-dim); font-size: 14px; line-height: 1.55; margin-top: 7px; }
+      .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+      .field { display: flex; flex-direction: column; gap: 7px; }
+      .field.full { grid-column: 1 / -1; }
+      .field label { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ivory-faint); }
+      .field input {
+        min-height: 54px; padding: 12px 15px; border-radius: 13px; font-size: 16.5px;
+        background: rgba(16,20,24,.55); color: var(--ivory);
+        border: 1px solid var(--stroke); outline: none; width: 100%;
+      }
+      .field input::placeholder { color: rgba(245,241,232,.32); }
+      .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,39,.22); }
+      .form-card .btn-gold { margin-top: 18px; }
+
+      .foot { text-align: center; color: var(--ivory-faint); font-size: 12.5px; letter-spacing: .06em; margin-top: 36px; line-height: 1.7; }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translate(-50%, 90px);
+        z-index: 50; max-width: min(520px, calc(100vw - 32px));
+        background: rgba(23,29,35,.92); color: var(--ivory);
+        border: 1px solid rgba(201,162,39,.5); border-radius: 15px;
+        padding: 14px 18px; font-size: 14.5px; font-weight: 600; line-height: 1.45; text-align: center;
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 18px 40px rgba(0,0,0,.5);
+        transition: transform .45s cubic-bezier(.2,.8,.25,1), opacity .45s; opacity: 0; pointer-events: none;
+      }
+      .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+      .fade-in { animation: fadeUp .7s cubic-bezier(.2,.8,.25,1) both; }
+      .d1 { animation-delay: .06s; } .d2 { animation-delay: .14s; } .d3 { animation-delay: .22s; }
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+      @media (max-width: 430px) {
+        .driver { grid-template-columns: 42px 50px 1fr; padding: 14px 13px 12px; }
+        .driver .avatar { width: 50px; height: 50px; }
+        .driver .place { font-size: 23px; }
+        .fields { grid-template-columns: 1fr; }
+        .brand-name { font-size: 22px; }
+        .clock-time { font-size: 19px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .qr-scanline, .tag .dot, .driver.next::after { animation: none; }
+        .fade-in, .driver.enter, #assigned-view.show { animation: none; }
+        .btn, .toast, .driver.leaving { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="topbar fade-in">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11.5 6.6 6.9A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.4L19 11.5"/><path d="M4 11.5h16a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1h-1.2a1 1 0 0 1-1-1v-1H6.2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5a1 1 0 0 1 1-1Z"/><circle cx="7.5" cy="14.2" r=".4" fill="#C9A227"/><circle cx="16.5" cy="14.2" r=".4" fill="#C9A227"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">LUX <em>RIDES</em></div>
+            <div class="brand-sub">Tableta del hotel · Rol de choferes</div>
+          </div>
+        </div>
+        <div class="clock" aria-hidden="true">
+          <div class="clock-time" id="clock">--:--</div>
+          <div class="clock-label">Siempre activa</div>
+        </div>
+      </header>
+
+      <div class="demo-row fade-in d1">
+        <span class="tag gold">Demo</span>
+        <span class="tag">Datos de ejemplo</span>
+        <span class="tag"><span class="dot"></span> Rol en vivo</span>
+      </div>
+
+      <!-- QR -->
+      <section class="glass qr-card fade-in d1" aria-label="Código QR de asignación">
+        <div class="qr-kicker">Servicio de transporte</div>
+        <h1 class="qr-title">Escanea y conoce a tu chofer</h1>
+        <p class="qr-text">Apunta la cámara de tu teléfono al código. Te mostramos al chofer que sigue en el rol, con su auto, sus placas y su lugar asignado.</p>
+        <div class="qr-frame">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA3gAAAN4CAIAAAAeDN0ZAAAV80lEQVR4nO3Ysa1bOxZA0XkDdaFQDaj/KtSAQgFOHTif+DnQ4MPc4vn0WgVcnEvyShv8+vXzx38AAGC1/+4eAACAMwlNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAxGX3AL+73u67R2CD1/Oxe4Rvpp3DU9dn2ntNM+0crjJt3089z6eeH96bdg7daAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAAicvuASqv52P3CH+F6+2+e4TRnMP3nJ/PWHUOV+3XtH2ftj7TfjemzXOqad/FKm40AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAIDEZfcA011v990jJF7Px+4REtP2a9U8q/bLPO9Nm2eVad/FNNbnM05d52nf+zRuNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAxGX3AMD/d73dd4+QeD0fu0f4ZtU8q/Zr1TzT1nmVaet86ncKf8KNJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQuOweAE72ej6WPOd6uy95ziqr5lm1Pqucus6rOM/AP+VGEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBIXHYPMN3r+dg9Av9i19t99wjfrDrPq97r1PVZZdX6TNv3VabtF+/Zr7+TG00AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAIHHZPUDlervvHoF/sdfzseQ5q86hed47dZ5Tnbpf0+ZZxf8pf8KNJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQ+Pr188fuGWCZ6+2+e4RvXs/H7hFGm7Zfq0zb91PX+VTTzg/8CTeaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEDisnuA311v9yXPeT0fS56zah7eW7Vfp+677+Izpq3PqnlWmTbPtHWe9l1Mm+dU076LadxoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAACJy+4BKtfbfclzXs/HkueY571V8/DetHVedX5WmfZdTHPq+bHvnzFtv6Y59Ry60QQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEpfdA1Rez8fuERLX233Jc1atz6p5Vjn1vVaZtj6nrvMq0773Vaadn1PXZ5VpvxvT5pn2XtO40QQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEl+/fv7YPcNo19t9yXNez8eS55xq1Trz3qpzOO27mDbPNKd+X/brvWnrc+o5XGXafq3iRhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASFx2D/C76+2+e4TEqe81zev5WPKcVfu1ap5prPN7p77XtHlOXedpTv3/mvY7dup5dqMJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACQuuwf43ev52D1C4nq77x4hMW2/Tl3nVVatz6p9P/X8THuvU61a51P3fdrv4bT94jPcaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAAicvuAX53vd2XPOf1fCx5jnnemzbPKtPmmbbOq+bhM6ad51WmfRfwJ049h240AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAIDE16+fP3bP8M31dt89wjev52PJc1a916p5eM85fG/aPKtM+77s13vT9muVaes8zbTzfOo5XMWNJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQuOweoPJ6PpY853q7L3nOqnlWWfVe00xb51Wm7de078L6fMa0eaaZdg5P/b5WmXaeT/3dcKMJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACQuuweoXG/33SP8FV7Px+4Rvpm276vWZ9V7TZvn1PeaNs8qp77XKn4P3zv1/Ezb92ncaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAAia9fP3/sniFxvd13jzDa6/lY8pxV67xqnlWcn/emnZ9VvNdn+N1479T3WsV3+u/iRhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASFx2DzDd6/nYPULiersvec6q9Vk1zyrT9n3a+kwz7Ryeen6812ees8qpvxunvtep3GgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAInL7gHY4/V8LHnO9XZf8pxV8/DetHU+dZ5p38Wp77VqnlWmzTPt+zp1faa91zRuNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAxNevnz92z/DN9XbfPcI3r+dj9wh/hVP3fdV7TTuH9osJpu37qd+p9/qMU9/LjSYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkPj69fPH7hm+ud7uS57zej6WPGeaaeuzap5V7Pt71ue9aesz7b187+9Zn8+Yts6rnLpfbjQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgMRl9wDTXW/33SOM9no+do/wzbT9WrU+09Z5mlXrs+r82K/PmLZf084hTOBGEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBIXHYPMN3r+dg9wmjX233Jc6at86p5Tl2fU9n3zzj1vVbt+yrT5lll2vlZtc6n/m640QQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEpfdA/zu9XzsHoF/4NT9ut7uS54zbX1Wvdcq09bnVNPO87RzOM2p38W0ffddfIYbTQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgcdk9wO+ut/vuEdjg9XyMeo5z+N6qdV5l1X6deg5PnWeVU7/3U/drGuv8nhtNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACBx2T1A5fV87B7hr3C93XeP8M2qeVadn2nrM+27mLZf00x7r2nfxbT1mebU9fG7+u/iRhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASFx2DzDd9XbfPULi9XzsHmG0U/f9VKv2a9V3YZ7PPGfae62ax+/PZ0zb91P/l91oAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAACJy+4BYKLX87HkOdfbfclzVlk1z6r1WfWcVaatz6nnZ5Vp63zqPKtMOz/TnLrvbjQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgMRl9wAw0fV2X/Kc1/Ox5DnTrFof3nN+PmPVOk97r2nzTDvPfuc/w40mAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJC47B5gutfzsXsE/oFp+3W93XeP8M2q9Zm2zqtM269prM97076LVfu16r2cn7+TG00AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAIHHZPUDlervvHoENVu376/kY9ZxpTv2+Vu3XtHM4bb+mfRfT1meVaefHPO9N+y5WcaMJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACSEJgAACaEJAEBCaAIAkBCaAAAkhCYAAAmhCQBAQmgCAJAQmgAAJIQmAAAJoQkAQEJoAgCQEJoAACS+fv38sXsGAAAO5EYTAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEgITQAAEkITAICE0AQAICE0AQBICE0AABJCEwCAhNAEACAhNAEASAhNAAASQhMAgITQBAAgITQBAEj8D5oSEHIo1effAAAAAElFTkSuQmCC" alt="Código QR que abre la vista del chofer asignado de Lux Rides" width="888" height="888" />
+          <div class="qr-scanline" aria-hidden="true"></div>
+        </div>
+        <button class="btn btn-gold" id="btn-simulate" type="button">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+          Simular escaneo
+        </button>
+      </section>
+
+      <!-- Assigned wallet -->
+      <section id="assigned-view" aria-label="Tu chofer asignado">
+        <div class="section-head">
+          <h2 class="section-title">Tu chofer asignado</h2>
+          <span class="section-note">Vista del huésped</span>
+        </div>
+        <div class="glass wallet" id="wallet-card"><!-- JS --></div>
+      </section>
+
+      <!-- Rol -->
+      <div class="section-head fade-in d2">
+        <h2 class="section-title">Rol de choferes</h2>
+        <span class="section-note" id="rol-summary">—</span>
+      </div>
+      <div class="rol-list" id="rol-list"><!-- JS --></div>
+
+      <!-- Registro -->
+      <div class="section-head fade-in d3">
+        <h2 class="section-title">Registro en tableta</h2>
+        <span class="section-note">Reingreso al rol</span>
+      </div>
+      <section class="glass form-card fade-in d3" aria-label="Formulario de registro de chofer">
+        <h3>Volver a formarse</h3>
+        <p class="form-note">Si un chofer se desactivó, su rol se reinicia. Para volver tiene que registrarse aquí, en la tableta, y entra al final de la fila.</p>
+        <form id="register-form" novalidate>
+          <div class="fields">
+            <div class="field full">
+              <label for="f-name">Nombre completo</label>
+              <input id="f-name" type="text" placeholder="Ej. Carlos Mendoza" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label for="f-car">Auto</label>
+              <input id="f-car" type="text" placeholder="Ej. Nissan Versa" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label for="f-year">Año</label>
+              <input id="f-year" type="text" inputmode="numeric" placeholder="2023" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label for="f-plates">Placas</label>
+              <input id="f-plates" type="text" placeholder="ABC-123-A" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label for="f-color">Color</label>
+              <input id="f-color" type="text" placeholder="Gris Oxford" autocomplete="off" required />
+            </div>
+          </div>
+          <button class="btn btn-gold" type="submit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Registrar al final del rol
+          </button>
+        </form>
+      </section>
+
+      <p class="foot">Lux Rides · Transporte ejecutivo<br />Demo de tableta para lobby de hotel — los choferes mostrados son datos de ejemplo.</p>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Datos de ejemplo: rol inicial de 20 choferes ---------- */
+        var drivers = [
+          { name: "Carlos Mendoza",     car: "Nissan Versa",     year: 2023, plates: "ABC-123-A", color: "Gris Oxford",    status: "busy" },
+          { name: "Jorge Hernández",    car: "Toyota Corolla",   year: 2022, plates: "DEF-456-B", color: "Blanco Perla",   status: "busy" },
+          { name: "Miguel Ángel Torres",car: "Chevrolet Onix",   year: 2023, plates: "GHI-789-C", color: "Negro Ónix",     status: "busy" },
+          { name: "Ricardo Fuentes",    car: "Kia K3",           year: 2024, plates: "JKL-234-D", color: "Plata",          status: "free" },
+          { name: "Fernando Ruiz",      car: "Volkswagen Virtus",year: 2022, plates: "MNO-567-E", color: "Azul Marino",    status: "free" },
+          { name: "Alejandro Vega",     car: "Nissan Sentra",    year: 2021, plates: "PQR-890-F", color: "Rojo Granate",   status: "free" },
+          { name: "Luis Fernando Castro",car: "Hyundai Accent",  year: 2023, plates: "STU-123-G", color: "Gris Titanio",   status: "free" },
+          { name: "Roberto Salinas",    car: "Toyota Yaris",     year: 2022, plates: "VWZ-456-H", color: "Blanco",         status: "free" },
+          { name: "Daniel Ortega",      car: "Mazda 3",          year: 2023, plates: "YZA-789-J", color: "Gris Acero",     status: "free" },
+          { name: "Hugo Ramírez",       car: "Chevrolet Aveo",   year: 2021, plates: "BCD-234-K", color: "Plata Brillante",status: "free" },
+          { name: "Óscar Delgado",      car: "Kia Rio",          year: 2022, plates: "EFG-567-L", color: "Azul Océano",    status: "free" },
+          { name: "Raúl Jiménez",       car: "Volkswagen Vento", year: 2020, plates: "HIJ-890-M", color: "Negro Profundo", status: "free" },
+          { name: "Ernesto Cabrera",    car: "Nissan March",     year: 2023, plates: "KLM-345-N", color: "Blanco Hielo",   status: "free" },
+          { name: "Iván Morales",       car: "Hyundai Grand i10",year: 2022, plates: "NOP-678-P", color: "Rojo Escarlata", status: "free" },
+          { name: "César Aguilar",      car: "Toyota Camry",     year: 2021, plates: "QRS-901-Q", color: "Champaña",       status: "free" },
+          { name: "Mario Quintana",     car: "Chevrolet Cavalier",year: 2022, plates: "TUV-234-R", color: "Gris Grafito",  status: "free" },
+          { name: "Andrés Peña",        car: "Kia Forte",        year: 2023, plates: "WXY-567-S", color: "Blanco Nieve",   status: "free" },
+          { name: "Gabriel Soto",       car: "Nissan Altima",    year: 2020, plates: "ZAB-890-T", color: "Azul Zafiro",    status: "free" },
+          { name: "Víctor Luna",        car: "Honda City",       year: 2023, plates: "CDE-123-U", color: "Plata Lunar",    status: "free" },
+          { name: "Samuel Reyes",       car: "Volkswagen Jetta", year: 2022, plates: "FGH-456-V", color: "Gris Carbón",    status: "free" }
+        ];
+
+        var listEl = document.getElementById("rol-list");
+        var summaryEl = document.getElementById("rol-summary");
+        var assignedView = document.getElementById("assigned-view");
+        var walletEl = document.getElementById("wallet-card");
+        var toastEl = document.getElementById("toast");
+        var toastTimer = null;
+        var lastAddedName = null;
+
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        /* ---------- Avatar ilustrado (SVG) con variantes por chofer ---------- */
+        var SKIN = ["#f2c9a0", "#e0ac7e", "#c98a5a", "#a96b3f", "#8a5230"];
+        var HAIR = ["#241a12", "#3a2a18", "#151515", "#4a3320", "#6e6e6e", "#2c2118"];
+        var SHIRT = ["#26313d", "#31435c", "#3d2f4f", "#274435", "#4f3427", "#5c2630", "#1f3a4d", "#454545"];
+        function avatarSVG(seed, big) {
+          var skin = SKIN[seed % SKIN.length];
+          var hair = HAIR[(seed * 3 + 1) % HAIR.length];
+          var shirt = SHIRT[(seed * 5 + 2) % SHIRT.length];
+          var style = seed % 3; // 0 corto, 1 de lado, 2 calvo con barba
+          var hairPath = "";
+          if (style === 0) hairPath = '<path d="M32 12c-9 0-15 6-15 14 0 2 .4 3.6 1 5 1.2-5.4 4.4-8.6 9-9.6 3.4-.8 8.6-.8 12 .4 3.8 1.3 6.2 4.2 7 8.2.6-1.4 1-3 1-5 0-8-6-14-15-14Z" fill="' + hair + '"/>';
+          if (style === 1) hairPath = '<path d="M32 11c-9.5 0-15.5 6.4-15.5 14.6 0 1.8.3 3.3.8 4.7C19 24.6 24 20.4 31 19.6c6-.7 11.6 1.4 14.9 5.4.5-1.2.8-2.6.8-4.2C46.7 17 40.5 11 32 11Z" fill="' + hair + '"/>';
+          var beard = style === 2 ? '<path d="M21 36c1.4 6.4 5.6 10 11 10s9.6-3.6 11-10c-2.4 2.6-6.2 4-11 4s-8.6-1.4-11-4Z" fill="' + hair + '" opacity=".9"/>' : "";
+          return '<svg viewBox="0 0 64 64" role="img" aria-label="Avatar ilustrado">' +
+            '<rect width="64" height="64" fill="#232b33"/>' +
+            '<circle cx="32" cy="30" r="21" fill="' + skin + '" opacity=".16"/>' +
+            '<path d="M10 64c1.8-11.4 10.4-17 22-17s20.2 5.6 22 17Z" fill="' + shirt + '"/>' +
+            '<path d="M26 46.6 32 56l6-9.4-2.8-3.4h-6.4Z" fill="#F5F1E8"/>' +
+            '<path d="M30.2 48.6h3.6L32 58Z" fill="#C9A227"/>' +
+            '<rect x="27.5" y="38" width="9" height="8" rx="3.5" fill="' + skin + '"/>' +
+            '<circle cx="32" cy="27" r="14.5" fill="' + skin + '"/>' +
+            hairPath + beard +
+            '<circle cx="26.6" cy="27.5" r="1.5" fill="#20242a"/><circle cx="37.4" cy="27.5" r="1.5" fill="#20242a"/>' +
+            '<path d="M27.5 35.2c2.8 2 6.2 2 9 0" stroke="#20242a" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".75"/>' +
+            '</svg>';
+        }
+
+        var COLOR_DOT = {
+          "Gris Oxford": "#5b6068", "Blanco Perla": "#e9e6dc", "Negro Ónix": "#17181c", "Plata": "#c7ccd1",
+          "Azul Marino": "#1d2f52", "Rojo Granate": "#6e1f2a", "Gris Titanio": "#767c84", "Blanco": "#f2f0e9",
+          "Gris Acero": "#6d7278", "Plata Brillante": "#d3d8dd", "Azul Océano": "#17557e", "Negro Profundo": "#101114",
+          "Blanco Hielo": "#eef1f2", "Rojo Escarlata": "#a41f24", "Champaña": "#d9c49a", "Gris Grafito": "#43484e",
+          "Blanco Nieve": "#f7f7f4", "Azul Zafiro": "#1d3f8f", "Plata Lunar": "#ccd2d6", "Gris Carbón": "#33373c"
+        };
+        function dotColor(name) { return COLOR_DOT[name] || "#8a8f96"; }
+
+        function nextIndex() {
+          for (var i = 0; i < drivers.length; i++) if (drivers[i].status === "free") return i;
+          return -1;
+        }
+
+        /* ---------- Render del rol (con animación dominó FLIP) ---------- */
+        function render(animateFrom) {
+          var next = nextIndex();
+          var busy = drivers.filter(function (d) { return d.status === "busy"; }).length;
+          summaryEl.textContent = drivers.length === 0
+            ? "Sin choferes en el rol"
+            : drivers.length + " en el rol · " + (drivers.length - busy) + " disponibles · " + busy + " ocupados";
+
+          if (drivers.length === 0) {
+            listEl.innerHTML = '<div class="glass empty-rol">El rol está vacío. Cuando un chofer se registre en la tableta, aparecerá aquí al final de la fila.</div>';
+            return;
+          }
+
+          listEl.innerHTML = drivers.map(function (d, i) {
+            var isNext = i === next;
+            var statusChip = isNext
+              ? '<span class="status next">Siguiente</span>'
+              : (d.status === "busy"
+                  ? '<span class="status busy">Ocupado</span>'
+                  : '<span class="status free">Disponible</span>');
+            return '<article class="glass driver' + (isNext ? " next" : "") + (d.name === lastAddedName ? " enter" : "") + '" data-name="' + esc(d.name) + '">' +
+              '<div class="place">#' + (i + 1) + '</div>' +
+              '<div class="avatar">' + avatarSVG(i + d.name.length, false) + '</div>' +
+              '<div class="who">' +
+                '<div class="name">' + esc(d.name) + statusChip + '</div>' +
+                '<div class="meta">' + esc(d.car) + " " + esc(d.year) + ' · Placas <b>' + esc(d.plates) + '</b> · ' + esc(d.color) + '</div>' +
+              '</div>' +
+              '<div class="actions">' +
+                '<button class="btn btn-sm btn-activate" type="button" data-act="' + i + '"' + (d.status === "free" ? " disabled" : "") + '>' +
+                  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Activar</button>' +
+                '<button class="btn btn-sm btn-deactivate" type="button" data-deact="' + i + '">' +
+                  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Desactivar</button>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+          lastAddedName = null;
+
+          /* Dominó: las tarjetas que subieron se deslizan a su nuevo lugar */
+          if (animateFrom) {
+            var cards = listEl.querySelectorAll(".driver");
+            cards.forEach(function (card) {
+              var name = card.getAttribute("data-name");
+              if (animateFrom[name] != null) {
+                var dy = animateFrom[name] - card.getBoundingClientRect().top;
+                if (dy > 0) {
+                  card.style.transform = "translateY(" + dy + "px)";
+                  card.style.transition = "none";
+                  requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                      card.style.transition = "transform .55s cubic-bezier(.2,.8,.25,1)";
+                      card.style.transform = "";
+                    });
+                  });
+                }
+              }
+            });
+          }
+        }
+
+        function snapshotTops() {
+          var map = {};
+          listEl.querySelectorAll(".driver").forEach(function (card) {
+            map[card.getAttribute("data-name")] = card.getBoundingClientRect().top;
+          });
+          return map;
+        }
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 4200);
+        }
+
+        /* ---------- Acciones del rol ---------- */
+        listEl.addEventListener("click", function (ev) {
+          var actBtn = ev.target.closest("[data-act]");
+          var deactBtn = ev.target.closest("[data-deact]");
+
+          if (actBtn && !actBtn.disabled) {
+            var i = parseInt(actBtn.getAttribute("data-act"), 10);
+            drivers[i].status = "free";
+            render(null);
+            var ni = nextIndex();
+            toast(drivers[i].name + " quedó activo en el lugar #" + (i + 1) + "." +
+              (ni === i ? " Es el siguiente en el rol." : ""));
+            if (assignedView.classList.contains("show")) showAssigned(false);
+            return;
+          }
+
+          if (deactBtn) {
+            var j = parseInt(deactBtn.getAttribute("data-deact"), 10);
+            var card = deactBtn.closest(".driver");
+            var gone = drivers[j];
+            var tops = snapshotTops();
+            function finish() {
+              drivers.splice(j, 1);
+              render(tops);
+              toast(gone.name + " salió del rol y su lugar se reinició. Para volver, tiene que registrarse de nuevo en la tableta.");
+              if (assignedView.classList.contains("show")) showAssigned(false);
+            }
+            if (card) {
+              card.classList.add("leaving");
+              setTimeout(finish, 300);
+            } else finish();
+          }
+        });
+
+        /* ---------- Vista del huésped: chofer asignado ---------- */
+        function showAssigned(scroll) {
+          var ni = nextIndex();
+          if (ni === -1) {
+            walletEl.innerHTML =
+              '<span class="wallet-place">Rol completo ocupado</span>' +
+              '<p class="wallet-note" style="margin-top:16px;">Por el momento todos los choferes están en servicio. En cuanto uno se active en la tableta, aparecerá aquí como el siguiente.</p>' +
+              '<button class="btn btn-ghost" type="button" id="wallet-close">Volver al rol</button>';
+          } else {
+            var d = drivers[ni];
+            walletEl.innerHTML =
+              '<span class="wallet-place">Lugar #' + (ni + 1) + " de " + drivers.length + '</span>' +
+              '<div class="wallet-avatar">' + avatarSVG(ni + d.name.length, true) + '</div>' +
+              '<div class="wallet-name">' + esc(d.name) + '</div>' +
+              '<div class="wallet-car">' + esc(d.car) + " " + esc(d.year) + '</div>' +
+              '<div class="wallet-specs">' +
+                '<span class="plate">' + esc(d.plates) + '</span>' +
+                '<span class="spec-chip"><span class="color-dot" style="background:' + dotColor(d.color) + '"></span>' + esc(d.color) + '</span>' +
+              '</div>' +
+              '<p class="wallet-note">Este es tu chofer asignado. Búscalo en la salida del hotel por su auto y sus placas.</p>' +
+              '<button class="btn btn-ghost" type="button" id="wallet-close">Volver al rol</button>';
+          }
+          assignedView.classList.add("show");
+          var close = document.getElementById("wallet-close");
+          if (close) close.addEventListener("click", function () {
+            assignedView.classList.remove("show");
+            if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+          });
+          if (scroll) assignedView.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        document.getElementById("btn-simulate").addEventListener("click", function () { showAssigned(true); });
+
+        /* Si el huésped llega escaneando el QR (#asignado), ve directo su chofer */
+        if (location.hash === "#asignado") showAssigned(false);
+
+        /* ---------- Registro: reingreso al final del rol ---------- */
+        document.getElementById("register-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var name = document.getElementById("f-name").value.trim();
+          var car = document.getElementById("f-car").value.trim();
+          var year = document.getElementById("f-year").value.trim();
+          var plates = document.getElementById("f-plates").value.trim().toUpperCase();
+          var color = document.getElementById("f-color").value.trim();
+          if (!name || !car || !year || !plates || !color) {
+            toast("Completa todos los campos para registrar al chofer.");
+            return;
+          }
+          var yr = parseInt(year, 10);
+          drivers.push({
+            name: name, car: car, year: isNaN(yr) ? year : yr,
+            plates: plates, color: color, status: "free"
+          });
+          lastAddedName = name;
+          render(null);
+          ev.target.reset();
+          toast(name + " se registró en la tableta y entró al final del rol: lugar #" + drivers.length + " de " + drivers.length + ".");
+          var cards = listEl.querySelectorAll(".driver");
+          var last = cards[cards.length - 1];
+          if (last) last.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (assignedView.classList.contains("show")) showAssigned(false);
+        });
+
+        /* ---------- Reloj de tableta ---------- */
+        var clockEl = document.getElementById("clock");
+        function tick() {
+          var now = new Date();
+          var hh = String(now.getHours()).padStart(2, "0");
+          var mm = String(now.getMinutes()).padStart(2, "0");
+          clockEl.textContent = hh + ":" + mm;
+        }
+        tick();
+        setInterval(tick, 15000);
+
+        render(null);
+      })();
+    </script>
+  </body>
+</html>
